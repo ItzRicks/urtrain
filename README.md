@@ -5,12 +5,12 @@
 <p align="center">
   <a href="https://github.com/ItzRicks/urtrain/releases/latest"><img src="https://img.shields.io/github/v/release/ItzRicks/urtrain?label=versi%C3%B3n&color=e5141c" alt="Última versión"></a>
   <img src="https://img.shields.io/badge/Android-8.0%20o%20superior-2b2b31" alt="Android 8.0 o superior">
-  <img src="https://img.shields.io/badge/estado-beta-2b2b31" alt="Estado: beta">
+  <a href="https://itzricks.github.io/urtrain/"><img src="https://img.shields.io/badge/iPhone-iOS%2016.4%20o%20superior-2b2b31" alt="iPhone: iOS 16.4 o superior"></a>
 </p>
 
-UrTrain es una app para Android que registra tus entrenamientos de fuerza y cardio. Arma tus rutinas, anota cada serie y mira cómo avanzas, con la técnica de cada ejercicio en 3D. Funciona sin cuenta, sin anuncios y sin internet.
+UrTrain es una app para Android y iPhone que registra tus entrenamientos de fuerza y cardio. Arma tus rutinas, anota cada serie y mira cómo avanzas, con la técnica de cada ejercicio en 3D. Funciona sin cuenta, sin anuncios y sin internet.
 
-**[Descargar la última versión](https://github.com/ItzRicks/urtrain/releases/latest)**
+**[Descargar para Android](https://github.com/ItzRicks/urtrain/releases/latest)** · **[Abrir en iPhone](https://itzricks.github.io/urtrain/)**
 
 ## Capturas
 
@@ -24,15 +24,15 @@ UrTrain es una app para Android que registra tus entrenamientos de fuerza y card
 
 - Crear tus rutinas o partir de una de ejemplo, con superseries, series de calentamiento y descanso por ejercicio.
 - Anotar peso y repeticiones con el dibujo de los discos que van en la barra.
-- Recibir un aviso con sonido cuando termina el descanso, aunque la pantalla esté apagada.
+- Recibir un aviso con sonido cuando termina el descanso. En Android suena aunque la pantalla esté apagada.
 - Saber cuándo subir el peso, según tus entrenos anteriores.
 - Usar RIR solo si quieres.
 
 **Aprender la técnica**
 
-- Buscar entre 312 ejercicios con animación 3D que puedes girar y acercar.
-- Ver los pasos, el error más común y los músculos que trabaja cada uno.
-- Agregar tus propios ejercicios si falta alguno.
+- Buscar entre 328 ejercicios con animación 3D que puedes girar y acercar, incluida calistenia: muscle-up, front lever, planche y más.
+- Ver los pasos, el error más común y cuánto trabaja cada músculo, en porcentajes aproximados.
+- Marcar tus favoritos y agregar tus propios ejercicios si falta alguno.
 
 **Ver tu progreso**
 
@@ -43,10 +43,12 @@ UrTrain es una app para Android que registra tus entrenamientos de fuerza y card
 
 **Adaptarla a tu gimnasio**
 
-- Kilos o libras, con los discos, barras y saltos de peso de cada gimnasio.
+- Kilos o libras, con los discos, barras y saltos de peso de cada gimnasio. Cada uno recuerda su unidad.
 - Respaldo completo en un archivo y descarga en Excel.
 
 ## Cómo instalarla
+
+### En Android
 
 1. Abre la [última versión](https://github.com/ItzRicks/urtrain/releases/latest) desde tu celular y descarga el archivo `.apk`.
 2. Ábrelo. Si Android lo pide, permite instalar apps desde tu navegador.
@@ -56,12 +58,20 @@ Como no viene de Google Play, Android puede mostrar una advertencia antes de ins
 
 **Para actualizar**, instala la versión nueva encima: tus datos se conservan. Desde la 0.28 la app avisa cuando hay una versión nueva. También puedes revisarlo en Ajustes, Buscar actualizaciones.
 
+### En iPhone
+
+1. Abre [itzricks.github.io/urtrain](https://itzricks.github.io/urtrain/) en Safari.
+2. Toca **Compartir** y elige **Agregar a Inicio**.
+3. Toca **Agregar** y ábrela siempre desde el ícono nuevo. Lo que anotes en Safari no pasa a la app.
+
+Es la misma app, pero iOS no le permite vibrar ni avisar con la pantalla bloqueada: el aviso del descanso suena con UrTrain abierta. Cuando hay una versión nueva, te ofrece actualizarla.
+
 ## Privacidad
 
 - Tus entrenos se guardan solo en tu celular.
 - No hay cuentas, anuncios ni seguimiento.
-- La app usa internet solo para revisar en GitHub si hay una versión nueva.
-- Si borras la app o cambias de celular, se pierden los datos que no hayas respaldado. Haz un respaldo de vez en cuando en Ajustes.
+- La app usa internet solo para revisar si hay una versión nueva. En iPhone, también la primera vez, para descargarse.
+- Si borras la app o el ícono, o cambias de celular, se pierden los datos que no hayas respaldado. Haz un respaldo de vez en cuando en Ajustes.
 
 ## Créditos
 
