@@ -23,8 +23,9 @@ UrTrain es una app para Android y iPhone que registra tus entrenamientos de fuer
 **Entrenar**
 
 - Crear tus rutinas o partir de una de ejemplo, con superseries, series de calentamiento y descanso por ejercicio.
-- Anotar peso y repeticiones con el dibujo de los discos que van en la barra.
-- Recibir un aviso con sonido cuando termina el descanso. En Android suena aunque la pantalla esté apagada.
+- Anotar peso, repeticiones y RIR, con el dibujo de los discos que van en la barra.
+- Elegir cómo se ve tu entreno: Tabla, con todas las series juntas, o Enfoque, con una serie a la vez.
+- Sumar o quitar 15 segundos al descanso, con un aviso con sonido cuando termina. En Android suena aunque la pantalla esté apagada.
 - Saber cuándo subir el peso, según tus entrenos anteriores.
 - Usar RIR solo si quieres.
 
