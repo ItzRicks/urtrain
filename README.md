@@ -60,9 +60,15 @@ Como no viene de Google Play, Android puede mostrar una advertencia antes de ins
 
 ### En iPhone
 
+<a href="https://itzricks.github.io/urtrain/tutorial/"><img src="docs/video-iphone.jpg" alt="Ver el video: cómo instalar UrTrain en iPhone" width="240" align="right"></a>
+
+**[Ver el video paso a paso](https://itzricks.github.io/urtrain/tutorial/)** (2 minutos, con voz)
+
 1. Abre [itzricks.github.io/urtrain](https://itzricks.github.io/urtrain/) en Safari.
-2. Toca **Compartir** y elige **Agregar a Inicio**.
-3. Toca **Agregar** y ábrela siempre desde el ícono nuevo. Lo que anotes en Safari no pasa a la app.
+2. Toca **Compartir**. En iOS 27 está en las tres líneas, a la izquierda de la dirección; en iOS 26, en los tres puntos, a la derecha; en iOS 18 o anterior, abajo al centro.
+3. Toca **Ver más** y **Agregar a Inicio**. Si no sale Ver más, desliza la lista hacia arriba.
+4. Toca **Agregar**. Si aparece **Abrir como app web**, déjalo activado.
+5. Ábrela siempre desde el ícono nuevo. Lo que anotes en Safari no pasa a la app.
 
 Es la misma app, pero iOS no le permite vibrar ni avisar con la pantalla bloqueada: el aviso del descanso suena con UrTrain abierta. Cuando hay una versión nueva, te ofrece actualizarla.
 
