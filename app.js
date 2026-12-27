@@ -122,7 +122,7 @@ async function conecta() {
   COL.forEach(c => oye(c)); flush();
 }
 /* ---------- ajustes y unidades: todo se guarda en kilos y se convierte al mostrar ---------- */
-const VER = '1.0 de prueba 4', VERN = '0.99.4', AJD = {u: 'kg', rmE: '', pri: 0, desc: 1, dd: 0, luz: 1, rir: 1, sug: 1, cal: 1, let: 'med', son: 1, vib: 1, not: 1, fue: 1, tema: 'sis', col: 'rojo'};
+const VER = '1.0', VERN = VER, AJD = {u: 'kg', rmE: '', pri: 0, desc: 1, dd: 0, luz: 1, rir: 1, sug: 1, cal: 1, let: 'med', son: 1, vib: 1, not: 1, fue: 1, tema: 'sis', col: 'rojo'};
 const aj = k => S.cfg.aj?.[k] ?? AJD[k], setAj = (k, v) => save('cfg', 'aj', {...S.cfg.aj, [k]: v});
 /* cada gimnasio recuerda en qué vienen sus pesos; el peso corporal tiene su propia unidad. aj('u') es el ajuste único de antes de la 1.0: vale mientras no se elija otro */
 const LB = 2.2046226218, lb = () => (gimR().u || aj('u')) === 'lb', U = () => lb() ? 'lb' : 'kg', fac = () => lb() ? LB : 1;
