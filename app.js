@@ -122,7 +122,7 @@ async function conecta() {
   COL.forEach(c => oye(c)); flush();
 }
 /* ---------- ajustes y unidades: todo se guarda en kilos y se convierte al mostrar ---------- */
-const VER = '1.0', VERN = VER, AJD = {u: 'kg', rmE: '', pri: 0, desc: 1, dd: 0, luz: 1, rir: 1, sug: 1, cal: 1, let: 'med', son: 1, vib: 1, not: 1, fue: 1, tema: 'sis', col: 'rojo'};
+const VER = '1.1', VERN = VER, AJD = {dis: 'tabla', u: 'kg', rmE: '', pri: 0, desc: 1, dd: 0, luz: 1, rir: 1, sug: 1, cal: 1, let: 'med', son: 1, vib: 1, not: 1, fue: 1, tema: 'sis', col: 'rojo'};
 const aj = k => S.cfg.aj?.[k] ?? AJD[k], setAj = (k, v) => save('cfg', 'aj', {...S.cfg.aj, [k]: v});
 /* cada gimnasio recuerda en qué vienen sus pesos; el peso corporal tiene su propia unidad. aj('u') es el ajuste único de antes de la 1.0: vale mientras no se elija otro */
 const LB = 2.2046226218, lb = () => (gimR().u || aj('u')) === 'lb', U = () => lb() ? 'lb' : 'kg', fac = () => lb() ? LB : 1;
@@ -231,10 +231,10 @@ function sugiere(x, it, ant) {
   const va = uno ? paso2(ant) : ant.s.length >= it.n && ant.s.every(q => visE(x, q.w) === top && q.r >= it.b);
   if (va && (!uno || paso2(anterior(it.e, ant.t)))) {
     const w = mueve(x, top, x.asist ? -1 : 1), y = uno ? `Hiciste ${it.a + 2} o más en la última serie, dos entrenos seguidos` : `Llegaste a ${it.b} en todas las series`;
-    if (w === top) return {w, t: x.asist ? top ? `${y}, con la menor ayuda de la máquina: suma repeticiones.` : 'Ya lo haces sin ayuda: prueba la versión sin máquina.' : `${y}, con el peso más alto de la máquina: suma repeticiones o hazlas más lentas.`};
-    return {w, t: `${y}: ${x.asist ? 'baja la ayuda a' : 'prueba con'} ${P(w)}${uno ? '' : ` y vuelve a unas ${it.a}`}.`};
+    if (w === top) return {w, r: ant.s[0].r, t: x.asist ? top ? `${y}, con la menor ayuda de la máquina: suma repeticiones.` : 'Ya lo haces sin ayuda: prueba la versión sin máquina.' : `${y}, con el peso más alto de la máquina: suma repeticiones o hazlas más lentas.`};
+    return {w, r: it.a, t: `${y}: ${x.asist ? 'baja la ayuda a' : 'prueba con'} ${P(w)}${uno ? '' : ` y vuelve a unas ${it.a}`}.`};
   }
-  return {w: top, t: !uno ? `Mantén ${P(top)} y suma repeticiones hasta hacer ${it.b} en todas las series.` : va ? `Mantén ${P(top)}: si repites ${it.a + 2} en la última serie, la próxima vez ${x.asist ? 'bajas la ayuda' : 'subes'}.` : `Mantén ${P(top)}. ${x.asist ? 'Baja la ayuda' : 'Sube'} cuando hagas ${it.a + 2} en la última serie, dos entrenos seguidos.`};
+  return {w: top, c: va ? '' : uno ? `Mantén ${P(top)}. ${x.asist ? 'Baja la ayuda' : 'Sube'} cuando hagas ${it.a + 2} en la última.` : `Mantén ${P(top)} y suma repeticiones.`, t: !uno ? `Mantén ${P(top)} y suma repeticiones hasta hacer ${it.b} en todas las series.` : va ? `Mantén ${P(top)}: si repites ${it.a + 2} en la última serie, la próxima vez ${x.asist ? 'bajas la ayuda' : 'subes'}.` : `Mantén ${P(top)}. ${x.asist ? 'Baja la ayuda' : 'Sube'} cuando hagas ${it.a + 2} en la última serie, dos entrenos seguidos.`};
 }
 
 /* ---------- dibujos ---------- */
@@ -246,9 +246,14 @@ function reparte(x, w) { // la menor cantidad de discos que da el peso justo; si
 function dibujo(x, w) {
   const T = (s, h = 130) => `<svg class="draw" viewBox="0 0 360 ${h}" aria-hidden="true">${s}</svg>`;
   if (conDiscos(x)) {
-    const {d, L} = reparte(x, w), an = d.length > 7 ? 9 : 13; let s = `<rect x="14" y="56" width="332" height="8" rx="4" fill="#9aa0aa"/>`;
-    const pon = dir => { let p = 180 + dir * 62; s += `<rect x="${p - 4}" y="46" width="8" height="28" rx="2" fill="#6d727c"/>`; p += dir * 5; for (const k of d.slice(0, 14)) { const h = dalt(k); s += `<rect x="${dir > 0 ? p : p - an}" y="${60 - h / 2}" width="${an}" height="${h}" rx="3" fill="${dcol(k)}" stroke="#0006"/>`; p += dir * (an + 1.5); } };
-    pon(1); if (L > 1) pon(-1); return T(s, 120);
+    const {d, L} = reparte(x, w), D = d.slice(0, 14), Y = 56, c = '#8a8e98', R = (x, y, w, h, r, f, o = '') => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="${r}" fill="${f}"${o}/>`, met = (...q) => R(...q, c) + R(...q, 'url(#gAc)');
+    const chi = k => dalt(k) < 60 ? .72 : 1, an = Math.min(17, 70 / D.reduce((a, k) => a + chi(k), 0) - 1.6); let s = '';
+    for (const dir of [1, -1]) {
+      s += met(dir > 0 ? 254 : 16, Y - 5.5, 90, 11, 3); let p = 180 + dir * 79;
+      if (dir > 0 || L > 1) { for (const k of D) { const h = dalt(k), a = an * chi(k), q = [dir > 0 ? p : p - a, Y - h / 2, a, h, Math.min(4, a / 3)]; s += R(...q, dcol(k), ' stroke="#8886"') + R(...q, 'url(#gDi)'); p += dir * (a + 1.6); } if (D.length) s += R(dir > 0 ? p : p - 8, Y - 11, 8, 22, 3, '#3a3d45'); }
+      s += met(180 + dir * 74 - 4, Y - 15, 8, 30, 2.5);
+    }
+    return T(met(108, Y - 3.2, 144, 6.4, 0) + s, 112);
   }
   if (x.e === 'placas' || x.e === 'polea') {
     const PL = pila(x), k = PL ? PL.filter(q => q <= w + 1e-6).length : Math.round(w / inc(x)), N = PL ? PL.length : Math.min(24, Math.max(14, k + 3)), on = Math.min(k, N), h = 112 / N; let s = '<path d="M118 4V126M242 4V126M118 4H242" stroke="#8d929b" stroke-width="4" fill="none"/>';
@@ -516,7 +521,7 @@ function cuadrosM() {
   return `<button class="cla" data-a="metas" data-k="s"><b>Metas</b>${K.length ? `<strong class="n">${ok}/${K.length}</strong><small>al día esta semana</small>` : `<small>${F.length ? pl(F.length, 'meta de fuerza', 'metas de fuerza') : 'Series por músculo y fuerza'}</small>`}</button><button class="cla" data-a="metas" data-k="p"><b>Mis PR</b>${u ? `<strong class="n">${pn(u.w.w)}<span style="font-size:max(12px,calc(18px*var(--g)))"> ${U()}</span></strong><small>${esc(u.x.n)}</small>` : '<small>Tus pesos más altos</small>'}</button>`;
 }
 let pieH = ''; // el botón fijo de abajo en el entreno: lo arma la vista y lo pone render()
-const metaL = (x, it) => `Meta ${metaT(it)} ${x.u === 'min' ? 'minutos' : x.u ? 'segundos' : it.b > 1 ? 'repeticiones' : 'repetición'}${!x.u && aj('rir') ? `, RIR\u00a0${it.i}` : ''}`;
+const metaL = (x, it) => `Meta ${metaT(it)} ${x.u === 'min' ? 'minutos' : x.u ? 'segundos' : it.b > 1 ? 'reps' : 'rep'}${!x.u && aj('rir') ? `, RIR\u00a0${it.i}` : ''}`;
 const V = {
   ini() {
     const o = ui.ob, N = ruts().length ? 3 : 4, un = o.u === 'lb' ? 'lb' : 'kg', T = [['Configura tu gimnasio', 'Toma un minuto y la app parte con tus pesos reales.'], ['Barra y discos', 'Con esto la app calcula qué poner por lado.'], ['¿Cómo suben los pesos?', 'Si no lo sabes, déjalo así y cámbialo cuando entrenes.'], ['Elige con qué partir', 'Copia un plan y cámbialo a tu gusto, o arma el tuyo.']][o.p];
@@ -575,7 +580,7 @@ const V = {
     const nS = Object.keys(S.ses).length, nP = Object.keys(S.pes).length;
     return cab('Ajustes', '', '', 'hoy') + `<div class="w">
     ${G(F('n', 'Entreno', aj('desc') ? `Descanso ${aj('dd') ? mmss(aj('dd')) : 'automático'}` : 'Sin descanso', 'hEnt') + F('son', 'Avisos del descanso', si([aj('son') && 'Sonido']) || 'Ninguno', 'hAvi'))}
-    ${G(F('u', 'Unidades', lb() === lbP() ? lb() ? 'Libras' : 'Kilos' : `Gimnasio en ${U()}, tu peso en ${UP()}`, 'hUni') + F('gim', 'Mi gimnasio', esc(gim().n), 'gimn') + F('col', 'Aspecto', `${TEMA[aj('tema')]}, ${COLO[aj('col')][0].toLowerCase()}`, 'hAsp'))}
+    ${G(F('u', 'Unidades', lb() === lbP() ? lb() ? 'Libras' : 'Kilos' : `Gimnasio en ${U()}, tu peso en ${UP()}`, 'hUni') + F('gim', 'Mi gimnasio', esc(gim().n), 'gimn') + F('dis', 'Diseño del entreno', DIS[dis()][0], 'hDis') + F('col', 'Aspecto', `${TEMA[aj('tema')]}, ${COLO[aj('col')][0].toLowerCase()}`, 'hAsp'))}
     ${G(F('dat', 'Respaldo y Excel', '', 'hDat') + F('bor', 'Borrar registros', nS + nP ? pl(nS + nP, 'registro', 'registros') : 'Sin registros', 'borrar'))}
     ${G(F('n', 'Configuración inicial', 'Repetir', 'obAj') + (window.UT ? F('act', 'Buscar actualizaciones', '', 'actB') : '') + F('inf', 'Acerca de UrTrain', 'v' + VER, 'hInf'))}
     <p id="est" class="m s" style="text-align:center;padding-block:8px">${txtEstado()}</p></div>`;
@@ -641,20 +646,21 @@ const V = {
     if (!s.it.length) { pieH = '<button class="b y big" data-a="pick" data-k="addS">Agregar ejercicio</button>'; return `${arr(0)}<p class="m" style="padding-block:12px">Elige tu primer ejercicio.</p></div>`; }
     ui.i = Math.min(ui.i || 0, s.it.length - 1);
     const it = s.it[ui.i], x = E(it.e), ant = anterior(it.e, s.t, ui.sid), sg = s.d ? descSug(x, ant) : sugiere(x, it, ant), GR = grupo(s.it, ui.i), ed = prep(s, it, x, ant, (aj('sug') || s.d) && sg ? sg : ant && pideP(x) ? {w: visE(x, ant.s[Math.min(it.s.length, ant.s.length - 1)].w)} : null), listo = it.s.length >= it.n && ed.k === it.s.length && !ui.extra, sig = s.it.findIndex((q, i) => i > ui.i && q.s.length < q.n), xs = estancados().find(o => o.x.id === it.e), prox = sig >= 0 ? sig : s.it.findIndex((q, i) => i !== ui.i && q.s.length < q.n);
-    const pa = ant && ant.s[Math.min(ed.k, ant.s.length - 1)], vj = ed.k < it.s.length, nS = Math.max(it.n, listo ? 0 : ed.k + 1);
-    pieH = listo ? prox >= 0 ? `<button class="b y big" data-a="irE" data-i="${prox}">Siguiente: ${esc(E(s.it[prox].e).n)}</button>` : `<button class="b y big" data-a="terminar">${s.f ? 'Listo' : 'Terminar entreno'}</button>` : vj ? '<div class="row"><button class="b" data-a="borraS">Borrar</button><button class="b" data-a="cancS">Cancelar</button><button class="b y big g" data-a="hecha">Guardar</button></div>' : '<button class="b y big" data-a="hecha">Serie hecha</button>';
+    const pa = ant && ant.s[Math.min(ed.k, ant.s.length - 1)], vj = ed.k < it.s.length, nS = Math.max(it.n, it.s.length, listo ? 0 : ed.k + 1);
+    const tabla = enT(x), masB = (d, l) => `data-i="${ui.i}" data-n="${nS}" data-d="${d}" ${l ? 'disabled' : ''}`;
+    pieH = listo ? prox >= 0 ? `<button class="b y big" data-a="irE" data-i="${prox}">Siguiente: ${esc(E(s.it[prox].e).n)}</button>` : `<button class="b y big" data-a="terminar">${s.f ? 'Listo' : 'Terminar entreno'}</button>` : vj ? '<div class="row"><button class="b" data-a="borraS">Borrar</button><button class="b" data-a="cancS">Cancelar</button><button class="b y big g" data-a="hecha">Guardar</button></div>' : tabla ? '' : '<button class="b y big" data-a="hecha">Serie hecha</button>';
     return `${arr(1)}
-      <div class="chips" id="chips">${s.it.map((q, i) => { const h = q.s.length >= q.n, n = esc(E(q.e).n); return `<button data-a="irE" data-i="${i}" class="${h ? 'hecho' : ''}" style="--p:${Math.min(100, Math.round(q.s.length / q.n * 100))}%" ${i === ui.i ? 'aria-current="true"' : ''} ${junto(s.it, i) ? 'data-j="1"' : ''} aria-label="${i + 1}. ${n}, ${q.s.length} de ${pl(q.n, 'serie', 'series')}">${foto(E(q.e))}<b>${h ? `<svg viewBox="0 0 24 24">${P.ok}</svg>` : i + 1}</b></button>`; }).join('')}<button class="mas" data-a="pick" data-k="addS" aria-label="Agregar ejercicio">+</button></div></div>
+      <div class="chips" id="chips">${s.it.map((q, i) => { const h = q.s.length >= q.n, n = esc(E(q.e).n); return `<button data-a="irE" data-i="${i}" class="${h ? 'hecho' : ''}" style="--p:${Math.min(100, Math.round(q.s.length / q.n * 100))}%" ${i === ui.i ? 'aria-current="true"' : ''} ${junto(s.it, i) ? 'data-j="1"' : ''} aria-label="${i + 1}. ${n}, ${q.s.length} de ${pl(q.n, 'serie', 'series')}">${foto(E(q.e))}<b>${h ? `<svg viewBox="0 0 24 24">${P.ok}</svg>` : i + 1}</b></button>`; }).join('')}<button class="mas" data-a="pick" data-k="addS" aria-label="Agregar ejercicio">${MA}</button></div></div>
     <div class="w en2"><div class="row ej1"><button data-a="ver" data-id="${esc(it.e)}" class="card g">${viva(x, 'th')}<span class="g"><h2>${esc(x.n)}</h2><span class="s vt">Ver técnica</span></span></button>${tres('menuS', '', `Opciones de ${esc(x.n)}`)}</div>
     ${GR.length > 1 ? `<p class="tag" style="margin-top:12px;border-radius:12px">Superserie con ${esc(yLista(GR.filter(k => k !== ui.i).map(k => E(s.it[k].e).n)))}</p>` : ''}${it.o ? `<button class="nt s" data-a="notaS"><span class="m">Nota:</span> ${esc(it.o)}</button>` : ''}
-    <div class="row sh"><div class="g"><b class="n">${listo ? pl(it.s.length, "serie hecha", "series hechas") : `Serie ${ed.k + 1} de ${nS}`}</b><p class="m s">${metaL(x, it)}</p></div>${s.f ? '' : `<div class="row" role="group" aria-label="Series de hoy">${ic('me', 'masS', `data-i="${ui.i}" data-n="${nS}" data-d="-1" ${nS <= Math.max(1, it.s.length) ? 'disabled' : ''}`, 'Quitar una serie')}${ic('mas', 'masS', `data-i="${ui.i}" data-n="${nS}" data-d="1" ${nS >= 20 ? 'disabled' : ''}`, 'Agregar una serie')}</div>`}</div>
-    <p class="s" style="margin-top:8px"><span class="m">${pa ? `${may(hace(ant.t))}: ${serieT(x, pa)}.` : 'Primera vez que registras este ejercicio.'}</span>${sg && !s.f && (aj('sug') || s.d) ? ` ${sg.t}` : ''}</p>${xs && !s.f && !s.d ? `<button class="s vt" style="min-height:44px" data-a="est" data-id="${esc(it.e)}">${pl(xs.sem, 'semana', 'semanas')} sin avanzar. Ver qué hacer</button>` : ''}
-    ${listo ? '<div class="blk"><button class="b" data-a="extra">Hacer otra serie</button></div>' : `
-    <div id="cal">${calH()}</div>${pideP(x) ? `<div class="lin"></div><div id="dib">${dibujo(x, ed.w)}</div><p id="carga" class="m s">${textoCarga(x, ed.w)}</p>
-    <div class="peso"><button data-a="paso" data-d="-1"><span class="vo">Bajar peso</span><span aria-hidden="true">−</span><small id="pasm">${salto(x, ed.w, -1)}</small></button><label><input id="pw" inputmode="decimal" autocomplete="off" data-n="w" value="${fmt(ed.w).replace(/\./g, '')}" aria-label="${x.e === 'banda' ? 'Nivel' : 'Peso'}"><b>${x.e === 'banda' ? 'nivel' : U()}</b></label><button data-a="paso" data-d="1"><span class="vo">Subir peso</span><span aria-hidden="true">+</span><small id="pasp">${salto(x, ed.w, 1)}</small></button></div>` : ''}
-    <div class="lin"></div>${cuenta(x, ed)}${pideP(x) || !conZ(x) ? '' : opZ(ed.z, 'zS')}
-    ${pideP(x) && aj('rir') && !x.u ? `<div class="lin"></div><div class="blk" style="margin-top:0;gap:6px"><b>¿Con qué RIR terminaste? <span class="m" style="font-weight:500">(opcional)</span></b><div class="ops r5 ri">${[0,1,2,3,4].map(r => `<button data-a="rir" data-r="${r}" aria-pressed="${r === ed.i}">${r === 4 ? '4+' : r}<small>${RIRC[r]}</small></button>`).join('')}</div><p id="rirt" class="m s">${ed.i == null ? RIRN : RIRT[ed.i]}</p>${usoR() ? '' : '<button class="s vt" style="min-height:44px" data-a="sinR">No uso RIR, no preguntar más</button>'}</div>` : ''}`}
-    ${it.s.length ? `<div class="sho"><h3>Series de hoy</h3>${it.s.map((q, i) => `<button class="row n" data-a="edS" data-k="${i}"><span class="m">${i + 1}</span><b class="g">${serieT(x, q)}</b><span class="s vt">Editar</span></button>`).join('')}</div>` : ''}</div>`;
+    ${tabla ? '' : `<div class="row sg"><b class="n g">${listo ? pl(it.s.length, 'serie hecha', 'series hechas') : `Serie ${ed.k + 1} de ${nS}`}</b>${nS > 1 && nS < 9 ? `<span class="tra" aria-hidden="true">${Array.from({length: nS}, (_, k) => `<i class="${k < it.s.length ? 'h' : k === ed.k && !listo ? 'a' : ''}"></i>`).join('')}</span>` : ''}${s.f ? '' : `<span class="row" role="group" aria-label="Series de hoy">${ic('me', 'masS', masB(-1, nS <= Math.max(1, it.s.length)), 'Quitar una serie')}${ic('mas', 'masS', masB(1, nS >= 20), 'Agregar una serie')}</span>`}</div>`}
+    <p class="mt">${metaL(x, it)}. ${pa ? `${may(hace(ant.t))}: ${serieT(x, pa)}.` : 'Primera vez que registras este ejercicio.'}${sg && !s.f && (aj('sug') || s.d) ? ` <span>${sg.c || sg.t}</span>` : ''}</p>${xs && !s.f && !s.d ? `<button class="vt xs" data-a="est" data-id="${esc(it.e)}">${pl(xs.sem, 'semana', 'semanas')} sin avanzar. Ver qué hacer</button>` : ''}
+    <div id="cal">${listo ? '' : calH()}</div>
+    ${tabla ? cuadroW(x, ed, 'hb') + tablaS(s, it, x, ed, {listo, vj, nS, masB}) : listo ? '<div class="blk"><button class="b" data-a="extra">Hacer otra serie</button></div>' : `${cuadroW(x, ed, 'sb')}
+    ${pideP(x) ? `<div class="peso pz"><button data-a="paso" data-d="-1"><span class="vo">Bajar peso</span>${ME}<small id="pasm">${salto(x, ed.w, -1)}</small></button><label>${inW(x, ed)}<b>${x.e === 'banda' ? 'nivel' : U()}</b></label><button data-a="paso" data-d="1"><span class="vo">Subir peso</span>${MA}<small id="pasp">${salto(x, ed.w, 1)}</small></button></div>` : ''}
+    ${cuenta(x, ed)}${pideP(x) || !conZ(x) ? '' : opZ(ed.z, 'zS')}
+    ${pideP(x) && conR() && !x.u ? `<div class="row rie"><span class="m">RIR</span>${opR(ed)}</div>${notaR(ed)}` : ''}`}
+    ${!tabla && it.s.length ? `<div class="sho"><h3>Series de hoy</h3>${it.s.map((q, i) => `<button class="row n" data-a="edS" data-k="${i}"><span class="m">${i + 1}</span><b class="g">${serieT(x, q)}</b><span class="vt">Editar</span></button>`).join('')}</div>` : ''}</div>`;
   },
   pro() {
     const hs = sess().filter(s => s.f); if (!hs.length) return cab('Tu progreso', 'Aquí verás tus marcas, las series por músculo y el historial cuando termines tu primer entreno.', '<button class="b y big" data-a="tab" data-v="hoy">Ir a entrenar</button>') + `<div class="w sec">${pie()}</div>`;
@@ -673,7 +679,28 @@ const CRED = `Animaciones 3D hechas para UrTrain. El cuerpo parte de la malla de
 const otras = (R, a) => `<div class="w sec">${R.length ? `<h2>${a ? 'Tus rutinas' : 'O entrena otra'}</h2>${R.map(r => { const u = sess().find(s => s.f && s.r === r.id); return `<button class="li row" style="width:100%" data-a="${r.it.length ? 'empezar' : 'editR'}" data-id="${r.id}"><span class="g"><h3>${esc(r.n)}</h3><span class="m s">${pl(r.it.length, 'ejercicio', 'ejercicios')}, ${u ? hace(u.t) : 'aún sin hacer'}</span></span><span class="tag">Entrenar</span></button>`; }).join('')}` : ''}<button class="b" style="margin-top:16px" data-a="libre">Entreno libre, sin rutina</button></div>`;
 const pasoR = x => x.u === 'seg' && !(x.r?.[1] <= 20) ? 5 : 1;
 /* contador de repeticiones o tiempo: parte vacío y el primer toque usa la marca anterior o el mínimo de la meta */
-const cuenta = (x, ed) => `<div class="peso"><button data-a="pasoT" data-d="-1" aria-label="${pasoR(x)} menos">−<small>${pasoR(x)}</small></button><label id="prl"><input id="pr" inputmode="${x.u ? 'decimal' : 'numeric'}" autocomplete="off" data-n="r" placeholder="–" value="${ed.r == null ? '' : fmt(ed.r).replace(/\./g, '')}" aria-label="${x.u ? 'Tiempo' : 'Repeticiones que hiciste'}"><b>${x.u || 'reps'}</b></label><button data-a="pasoT" data-d="1" aria-label="${pasoR(x)} más">+<small>${pasoR(x)}</small></button></div>${conKm(x) ? `<label style="display:block;margin-top:14px">Distancia en km (opcional)<input id="pkm" inputmode="decimal" autocomplete="off" placeholder="5" value="${itA().s[ed.k]?.km ? fmt(itA().s[ed.k].km) : ''}"></label>` : ''}`;
+/* ---------- los dos diseños para anotar series ----------
+   Tabla: todas las series juntas; la que toca lleva los botones y el círculo la marca. Enfoque: una serie a la vez, con el botón abajo.
+   Los dos usan los mismos campos (#pw, #pr) y las mismas acciones. El cardio va siempre como Enfoque: es una sola serie, con distancia e intensidad */
+const DIS = {tabla: ['Tabla', 'Todas las series'], enfoque: ['Enfoque', 'Una serie a la vez']}, dis = () => DIS[aj('dis')] ? aj('dis') : 'tabla', enT = x => dis() === 'tabla' && x.u !== 'min';
+const ME = '<svg class="mym" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 8h11"/></svg>', MA = '<svg class="mym" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 8h11M8 2.500v11"/></svg>', PAL = `<svg viewBox="0 0 24 24" aria-hidden="true">${P.ok}</svg>`;
+const sinP = v => v == null ? '' : fmt(v).replace(/\./g, ''), inW = (x, ed) => `<input id="pw" inputmode="decimal" autocomplete="off" data-n="w" value="${sinP(ed.w)}" aria-label="${x.e === 'banda' ? 'Nivel' : 'Peso'}">`, inR = (x, ed) => `<input id="pr" inputmode="${x.u ? 'decimal' : 'numeric'}" autocomplete="off" data-n="r" placeholder="–" value="${sinP(ed.r)}" aria-label="${x.u ? 'Tiempo' : 'Repeticiones que hiciste'}">`;
+const cuadroW = (x, ed, c) => !pideP(x) ? '' : `<div class="${['corporal', 'banda'].includes(x.e) ? 'sc' : c}">${['corporal', 'banda'].includes(x.e) ? '' : `<div id="dib">${dibujo(x, ed.w)}</div>`}<p id="carga">${textoCarga(x, ed.w)}</p></div>`;
+const opR = ed => `<div class="ops r5 g">${[0,1,2,3,4].map(r => `<button data-a="rir" data-r="${r}" aria-pressed="${r === ed.i}" aria-label="RIR ${r === 4 ? '4 o más' : r}, ${RIRC[r]}">${r === 4 ? '4+' : r}</button>`).join('')}</div>`;
+const notaR = ed => `<p id="rirt" class="nr">${ed.i == null ? usoR() ? '' : RIRN : RIRT[ed.i]}</p>${usoR() ? '' : '<button class="vt xs" data-a="sinR">No uso RIR, no preguntar más</button>'}`;
+function tablaS(s, it, x, ed, {listo, vj, nS, masB}) {
+  const cR = !x.u && conR(), cW = pideP(x), W = q => x.e === 'banda' ? fmt(q.w) : pn(q.w), pen = it.s.length, u = vj ? it.s[pen - 1] : null, fw = u ? W(u) : fmt(ed.w), fr = fmt((u ? u.r : ed.r) ?? ed.base);
+  const cel = (w, r, i, p = '') => (cW ? `<span class="v"${p && ' data-p="w"'}>${w}</span>` : '') + `<span class="v"${p && ' data-p="r"'}>${r}</span>` + (cR ? `<span class="v">${i}</span>` : ''), num = k => `<span class="no">${k + 1}</span>`;
+  const fila = k => {
+    const h = k < pen, q = it.s[k];
+    if (k === ed.k && !listo) return `<div class="f ac" id="fs${k}"><div class="fe">${num(k)}${cW ? `<div class="v pas"><button data-a="paso" data-d="-1" aria-label="Bajar peso">${ME}</button><label>${inW(x, ed)}</label><button data-a="paso" data-d="1" aria-label="Subir peso">${MA}</button></div>` : ''}<div class="v pas"><button data-a="pasoT" data-d="-1" aria-label="${pasoR(x)} menos">${ME}</button><label id="prl">${inR(x, ed)}</label><button data-a="pasoT" data-d="1" aria-label="${pasoR(x)} más">${MA}</button></div>${cR ? `<button class="v${ed.i == null ? ' va' : ''}" data-a="rirA" aria-expanded="${ui.ra === ed.key}" aria-label="RIR${ed.i == null ? ', elegir' : ` ${ed.i}`}">${ed.i == null ? 'RIR' : ed.i > 3 ? '4+' : ed.i}</button>` : ''}</div><button id="kk${k}" class="kk${h ? ' ok' : ''}" data-a="hecha" aria-label="${h ? `Guardar la serie ${k + 1}` : `Marcar la serie ${k + 1} como hecha`}"><i>${PAL}</i></button></div>${cR && ui.ra === ed.key ? `<div class="blk rib">${opR(ed)}${notaR(ed)}</div>` : ''}`;
+    if (h) return `<div class="f" id="fs${k}"><button class="fe" data-a="edS" data-k="${k}"><span class="vo">Serie ${k + 1}: ${serieT(x, q)}. Editar</span>${(num(k) + cel(W(q), fmt(q.r), q.i == null ? '' : q.i > 3 ? '4+' : q.i)).replace(/<span /g, '<span aria-hidden="true" ')}</button><button id="kk${k}" class="kk ok" data-a="desm" data-k="${k}" aria-label="Desmarcar la serie ${k + 1}"><i>${PAL}</i></button></div>`;
+    return `<div class="f pe" id="fs${k}"><div class="fe">${num(k)}${cel(fw, fr, '', 1)}</div><button id="kk${k}" class="kk" data-a="pend" aria-label="Serie ${k + 1}, pendiente"><i>${PAL}</i></button></div>`;
+  };
+  return `<div class="tb${cR ? '' : ' sr'}${cW ? '' : ' sw0'}"><div class="f h" aria-hidden="true"><div class="fe"><span></span>${cW ? `<span>${x.e === 'banda' ? 'Nivel' : `${x.asist ? 'Ayuda' : x.e === 'corporal' ? 'Lastre' : 'Peso'} (${U()})`}</span>` : ''}<span>${x.u ? 'Segundos' : 'Reps'}</span>${cR ? '<span>RIR</span>' : ''}</div></div>${Array.from({length: nS}, (_, k) => fila(k)).join('')}</div>
+    ${vj || (s.f && !listo) ? '' : `<div class="row adf"><button class="ad" ${s.f ? 'data-a="extra"' : `data-a="masS" ${masB(1, nS >= 20)}`}>${MA}Agregar serie</button><span class="g"></span>${s.f || nS <= Math.max(1, pen) ? '' : `<button class="ad q" data-a="masS" ${masB(-1)}>Quitar una</button>`}</div>`}`;
+}
+const cuenta = (x, ed) => `<div class="peso pz"><button data-a="pasoT" data-d="-1" aria-label="${pasoR(x)} menos">${ME}<small>${pasoR(x)}</small></button><label id="prl">${inR(x, ed)}<b>${x.u || 'reps'}</b></label><button data-a="pasoT" data-d="1" aria-label="${pasoR(x)} más">${MA}<small>${pasoR(x)}</small></button></div>${conKm(x) ? `<label style="display:block;margin-top:14px">Distancia en km (opcional)<input id="pkm" inputmode="decimal" autocomplete="off" placeholder="5" value="${itA().s[ed.k]?.km ? fmt(itA().s[ed.k].km) : ''}"></label>` : ''}`;
 
 /* ---------- aviso de versión nueva (solo en el APK) ---------- */
 const REPO = 'ItzRicks/urtrain'; let actu = null; // actu: lo que se encontró y todavía no se muestra
@@ -748,8 +775,8 @@ const relista = () => cambia($('#lista'), lista(), 1);
 /* ---------- sesión ---------- */
 function prep(s, it, x, ant, sg) {
   const k = ui.k ?? it.s.length, key = ui.sid + ui.i + it.e + '_' + k; if (ui.ed?.key === key) return ui.ed; if (ui.k == null && ui.bor?.[key]) return ui.ed = ui.bor[key];
-  const ya = it.s[k], prev = it.s[k - 1];
-  return ui.ed = {key, k, w: (ya && visE(x, ya.w)) ?? (prev && visE(x, prev.w)) ?? sg?.w ?? (usaPeso(x) ? barraDe(x) : 0), r: ya?.r ?? null, base: x.u ? ant?.s[k]?.r ?? it.a : prev?.r ?? ant?.s[Math.min(k, ant.s.length - 1)]?.r ?? it.a, i: ya?.i == null ? null : Math.min(4, ya.i), z: ya ? ya.z : it.z ?? 1};
+  const ya = it.s[k], prev = it.s[k - 1], base = x.u ? ant?.s[k]?.r ?? it.a : prev?.r ?? sg?.r ?? ant?.s[Math.min(k, ant.s.length - 1)]?.r ?? it.a; // al subir de peso se vuelve al mínimo
+  return ui.ed = {key, k, w: (ya && visE(x, ya.w)) ?? (prev && visE(x, prev.w)) ?? sg?.w ?? (usaPeso(x) ? barraDe(x) : 0), r: ya?.r ?? base, base, i: ya?.i == null ? null : Math.min(4, ya.i), z: ya ? ya.z : it.z ?? 1};
 }
 function calienta(x, W, it) { // [peso en la unidad elegida, repeticiones]; no cuentan como series de trabajo
   if (!aj('cal') || !W || !usaPeso(x) || x.asist || ['banda', 'corporal'].includes(x.e)) return [];
@@ -765,7 +792,10 @@ function calH() {
 }
 const itA = () => S.ses[ui.sid].it[ui.i];
 const salto = (x, w, d) => pila(x) ? 'placa' : fmt(Math.abs(mueve(x, w, d) - w) || inc(x));
-function pintaCarga() { const x = E(itA().e); $('#pasm').textContent = salto(x, ui.ed.w, -1); $('#pasp').textContent = salto(x, ui.ed.w, 1); $('#dib').innerHTML = dibujo(x, ui.ed.w); $('#carga').textContent = textoCarga(x, ui.ed.w); const c = $('#cal'); if (c) cambia(c, calH(), 1); }
+function pintaCarga() {
+  const x = E(itA().e), w = ui.ed.w, T = (q, t) => { const e = $(q); if (e) e.textContent = t; }, d = $('#dib'), c = $('#cal'); T('#pasm', salto(x, w, -1)); T('#pasp', salto(x, w, 1)); T('#carga', textoCarga(x, w)); if (d) d.innerHTML = dibujo(x, w); if (c) cambia(c, calH(), 1); pintaP();
+}
+const pintaP = () => { if (ui.k == null) document.querySelectorAll('.tb [data-p]').forEach(e => { e.textContent = fmt(e.dataset.p === 'w' ? ui.ed.w : ui.ed.r ?? ui.ed.base); }); }; // lo que viene copia a la serie que toca
 let audio = null, alarma = null, reloj = 0;
 function descanso(seg) {
   try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
@@ -793,8 +823,8 @@ function tic() {
   const v = ui.d && ui.v === 'ses'; if (!document.hidden && (v || (a && !$('#nav').hidden))) reloj ||= setInterval(tic, 500); else { clearInterval(reloj); reloj = 0; }
   if (ui.d && q <= 0 && !ui.d.v) { ui.d.v = 1; if (aj('vib') && !window.UT) try { navigator.vibrate?.([200, 100, 200]); } catch {} }
   pintaB(a, q); if (!v) { b.hidden = true; return; }
-  if (b.hidden || !b.firstChild) { b.innerHTML = '<div class="w"><b class="n" id="dt"></b><span class="g s" id="dl"></span><button class="b" data-a="d15">+15 s</button><button class="b" data-a="dx">Saltar</button></div>'; b.hidden = false; }
-  $('#dt').textContent = q > 0 ? mmss(q) : '0:00'; $('#dl').textContent = q > 0 ? 'Descanso' : '¡A la siguiente!';
+  if (b.hidden || !b.firstChild) { b.innerHTML = '<div class="w"><b class="n" id="dt"></b><span class="g" id="dl"></span><button class="b q" data-a="d15" data-d="-1" aria-label="Quitar 15 segundos">−15</button><button class="b q" data-a="d15" data-d="1" aria-label="Sumar 15 segundos">+15</button><button class="b" data-a="dx">Saltar</button></div>'; b.hidden = false; }
+  $('#dt').textContent = q > 0 ? mmss(q) : '0:00'; $('#dl').textContent = q > 0 ? 'Descanso' : '¡A la siguiente!'; b.classList.toggle('fin', q <= 0);
 }
 const vuelve = () => { // al volver de otra app el sonido se había detenido: se programa de nuevo
   if (document.hidden || !audio || audio.state === 'closed') return; try { alarma?.stop(); } catch {} alarma = null; const z = () => { if (ui.d && ui.d.fin > Date.now() && aj('son')) sonar(); };
@@ -930,7 +960,7 @@ function eligeM(v) {
 }
 const filtros = () => { const f = ui.f; return [['m', 'Músculo', may], ['p', 'Movimiento', v => PAT[v]], ['e', 'Equipo', v => EQ[v]]].map(([k, t, n]) => `<button class="fs${f[k] ? ' si' : ''}" id="f${k}" value="${f[k]}" data-a="menu" data-k="f${k}"><span>${f[k] ? `<span class="vo">${t}: </span>${n(f[k])}` : t}</span>${CHE}</button>`).join(''); };
 /* hoja con una lista de acciones, para los tres puntos */
-const OPI = {play: '<path d="M8 5.500v13l10.500-6.500z"/>', ed: '<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>', du: '<rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/>', or: '<path d="M8 20V5M4.500 8.500 8 5l3.500 3.500M16 4v15M12.500 15.500 16 19l3.500-3.500"/>', bo: '<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/>', cam: P.cam, aj: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>', ss: '<path d="M9.500 14.500l5-5M8 11l-2.500 2.500a3.900 3.900 0 0 0 5.500 5.500L13.500 16.500M10.500 7.500 13 5a3.900 3.900 0 0 1 5.500 5.500L16 13"/>', no: '<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 13h3.500"/>'};
+const OPI = {dis: '<rect x="4" y="4" width="16" height="6.500" rx="2"/><rect x="4" y="13.500" width="16" height="6.500" rx="2"/>', play: '<path d="M8 5.500v13l10.500-6.500z"/>', ed: '<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>', du: '<rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/>', or: '<path d="M8 20V5M4.500 8.500 8 5l3.500 3.500M16 4v15M12.500 15.500 16 19l3.500-3.500"/>', bo: '<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/>', cam: P.cam, aj: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>', ss: '<path d="M9.500 14.500l5-5M8 11l-2.500 2.500a3.900 3.900 0 0 0 5.500 5.500L13.500 16.500M10.500 7.500 13 5a3.900 3.900 0 0 1 5.500 5.500L16 13"/>', no: '<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 9h7M8.500 13h3.500"/>'};
 const opcM = (t, L) => hoja(`${tit(t)}<div class="opm">${L.filter(Boolean).map(([i, n, a, d = '']) => `<button ${i === 'bo' ? 'class="bo" ' : ''}data-a="${a}" ${d}><svg viewBox="0 0 24 24">${OPI[i]}</svg>${n}</button>`).join('')}</div>`);
 /* arrastrar la hoja hacia abajo la cierra */
 { const p = $('#sheet').firstElementChild; let q = null;
@@ -997,7 +1027,7 @@ const mejores = guarda1(() => {
 });
 /* con barra se muestra el 1RM con sus discos; en máquinas, poleas y mancuernas, la mejor serie que de verdad se hizo, con su propio dibujo */
 const elegRM = () => mejores().find(m => m.x.id === aj('rmE')) || mejores()[0], conBar = x => x.e === 'barra' || x.e === 'smith';
-const COLB = {'#0006': 'var(--red)', '#0004': 'var(--red)', 'var(--line)': '#ffffff45', 'var(--bg)': 'var(--red)', '#fff6': 'var(--red)', '#6d727c': '#ffffffb8'};
+const COLB = {'url(#gAc)': 'none', 'url(#gDi)': 'none', '#8886': 'var(--red)', '#8a8e98': '#ffffffc4', '#3a3d45': '#ffffffb8', '#0006': 'var(--red)', '#0004': 'var(--red)', 'var(--line)': '#ffffff45', 'var(--bg)': 'var(--red)', '#fff6': 'var(--red)', '#6d727c': '#ffffffb8'};
 const blanco = s => s.replace(/(fill|stroke)="([^"]+)"/g, (t, a, c) => c === 'none' ? t : `${a}="${COLB[c] || '#fff'}"`).replace(/<text[^>]*>/g, t => t.replace(/fill="[^"]+"/, 'fill="var(--red)"'));
 function cuadroRM() {
   const m = elegRM(), u = `<span style="font-size:max(12px,calc(18px*var(--g)))"> ${U()}</span>`, ba = !m || conBar(m.x), n = m && medio(e1(m.x, m.q) * fac());
@@ -1014,7 +1044,13 @@ const pintaRM = () => { $('#rmo').innerHTML = salidaRM(); };
 
 /* ---------- ajustes ---------- */
 const IA = {car:'<path d="M12 20s-8-4.800-8-10.500A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20zM4.500 12.500H9l1.500-2.500 2.500 4.500 1.500-2h4"/>',aj:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.600M12 18.600v2.600M2.800 12h2.600M18.600 12h2.600M5.500 5.500l1.800 1.800M16.700 16.700l1.800 1.800M18.500 5.500l-1.800 1.800M7.300 16.700l-1.800 1.800"/><circle cx="12" cy="12" r="6.600"/>',n:ICO.n,son:'<path d="M4 10v4h3l5 4V6L7 10zM16 9.500a4 4 0 0 1 0 5M18.500 7a7.500 7.500 0 0 1 0 10"/>',u:'<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>',gim:'<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',col:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',dat:'<path d="M12 3v11M7.500 10l4.500 4.500L16.500 10M4 17v3h16v-3"/>',bor:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',inf:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.700v.1"/>'};
-IA.act = '<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>';
+IA.dis = '<rect x="4" y="4" width="16" height="6.500" rx="2"/><rect x="4" y="13.500" width="16" height="6.500" rx="2"/>'; IA.act = '<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>';
+/* miniaturas de los diseños, con los colores del tema */
+function miniD(k) {
+  const R = (x, y, w, h, f, r = 3, o = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${o < 1 ? ` opacity="${o}"` : ''}/>`, L = 'var(--line)', V = 'var(--red)', C = (x, y, r, f, s) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${s ? ` stroke="${s}" stroke-width="1.800"` : ''}/>`;
+  const bar = R(34, 20.5, 72, 3, '#a3a6ae', 1.5) + [44, 50, 85, 91].map(x => R(x, 10, 5, 24, V, 1.5)).join('');
+  return `<svg viewBox="0 0 140 118" aria-hidden="true">${bar}${k === 'tabla' ? [48, 69, 90].map((y, j) => (j === 1 ? R(12, y, 52, 14, L, 4) + R(69, y, 32, 14, L, 4) : R(24, y + 4.5, 28, 5, 'var(--mid)', 2.5, j ? .45 : 1) + R(78, y + 4.5, 14, 5, 'var(--mid)', 2.5, j ? .45 : 1)) + C(119, y + 7, 6.5, j ? 'none' : V, j > 1 ? L : V)).join('') : [54, 79].map(y => C(24, y, 9.5, L) + C(116, y, 9.5, L) + R(52, y - 6, 36, 12, 'var(--ink)', 4)).join('') + R(12, 97, 116, 13, V, 6.5)}</svg>`;
+}
 const icoA = k => `<svg class="ico" viewBox="0 0 24 24">${IA[k]}</svg>`, mmss = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 const TEMA = {sis: 'Automático', cla: 'Claro', osc: 'Oscuro'}, COLO = {rojo: ['Rojo','#e3141c','#c30f17','#ff8085','#8f1016','#3a0c10'], azul: ['Azul','#1f66e5','#1a56c4','#8ab4ff','#143f91','#0d1c3a'], verde: ['Verde','#15803d','#116932','#6ee7a0','#0f5a2c','#0b2516'], naranja: ['Naranja','#c94f0a','#a84108','#ffab73','#83370b','#33180a'], morado: ['Morado','#7c3aed','#6a2bd6','#c4a6ff','#4d2496','#1f1140']};
 const LETR = {chi: ['Chica', .76, .9], med: ['Mediana', .84, .94], gra: ['Grande', 1, 1], xgr: ['Muy grande', 1.12, 1.16]};
@@ -1127,6 +1163,7 @@ const A = {
   hAvi() { ui.h = 'hAvi'; hoja(`${tit('Avisos del descanso')}${sw('son', 'Sonido', 'Suena sin pausar tu música')}<p class="m s">Tiene que estar UrTrain abierta y el iPhone sin silenciar. Con la pantalla bloqueada o en otra app no avisa.</p>${window.UT ? sw('fue', 'Sonar aunque esté en silencio', 'Usa el volumen de las alarmas') + sw('not', 'Notificación', 'Con la pantalla apagada o en otra app') : ''}${window.UT && aj('not') && !UT.permiso() ? '<p class="s" style="font-weight:700">Tu celular está bloqueando las notificaciones de UrTrain.</p><button class="b" data-a="permA">Permitir notificaciones</button>' : ''}<button class="b" data-a="pruebaA">Probar ahora</button>${window.UT ? '<button class="b" data-a="prueba5">Probar en 5 segundos con la pantalla apagada</button>' : ''}<button class="b y big" data-a="cierraR">Listo</button>`); },
   hUni() { const G = gims(); hoja(`${tit('Unidades')}<div><h3>Pesos del gimnasio</h3><p class="m s" style="margin-bottom:8px">Series, discos, lastre y 1RM${G.length > 1 ? `. Vale para ${esc(gim().n)}: cada gimnasio recuerda la suya` : ''}.</p>${opU('uniG', U())}</div><div><h3>Peso corporal</h3><p class="m s" style="margin-bottom:8px">Tus registros, el objetivo y la curva.</p>${opU('uniP', UP())}</div><p class="m s">Tu historial se convierte al mostrarlo, sin perder precisión. Los discos y saltos se guardan aparte para kilos y para libras.</p><button class="b" data-a="gimn">Revisar discos y saltos</button><button class="b y big" data-a="cierraR">Listo</button>`); },
   uniG(d) { if (d.v !== U()) ponU(d.v); render(true); A.hUni(); }, uniP(d) { setAj('up', d.v); render(true); A.hUni(); }, gimU(d) { if (d.v !== U()) ponU(d.v); render(true); A.gimn(); },
+  hDis() { ui.h = 'hDis'; hoja(`${tit('Diseño del entreno')}<p class="m s">Cambia solo cómo anotas las series. Tus datos quedan igual.</p><div class="dg">${Object.entries(DIS).map(([k, [n, t]]) => `<button data-a="ajO" data-k="dis" data-v="${k}" aria-pressed="${dis() === k}">${miniD(k)}<b>${n}</b><span class="m s">${t}</span></button>`).join('')}</div><button class="b y big" data-a="cierraR">Listo</button>`); },
   hAsp() { ui.h = 'hAsp'; hoja(`${tit('Aspecto')}<div><h3 style="margin-bottom:8px">Tema</h3>${opA('tema', Object.entries(TEMA))}</div><div><h3 style="margin-bottom:8px">Color</h3><div class="ops r5">${Object.entries(COLO).map(([k, c]) => `<button data-a="ajO" data-k="col" data-v="${k}" aria-pressed="${aj('col') === k}" style="font-size:max(12px,calc(13px*var(--g)));padding:8px 2px"><i style="display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 4px;background:${c[1]}"></i>${c[0]}</button>`).join('')}</div></div><div><h3 style="margin-bottom:8px">Tamaño de letra</h3>${opA('let', Object.entries(LETR).map(([k, l]) => [k, l[0]]), 2)}</div><p class="m s">El mapa de músculos mantiene sus colores para que se entienda igual.</p><button class="b y big" data-a="cierraR">Listo</button>`); },
   hDat() { hoja(`${tit('Respaldo y Excel')}<p class="m s">${'Tus datos viven solo en este iPhone. Guarda un respaldo cada cierto tiempo, y siempre antes de cambiar de teléfono o borrar el ícono: al borrarlo se pierden.'}</p><button class="b" data-a="respaldo">Guardar respaldo</button><button class="b" data-a="restaura">Restaurar respaldo</button><button class="b" data-a="excel">Descargar Excel</button>`); },
   actB() { aviso('Buscando…'); buscaAct(true); }, actD() { const u = actu?.u; cierra(); if (u) location.href = u; }, actN() { actu = null; cierra(); },
@@ -1233,9 +1270,16 @@ const A = {
   aRutina() { const s = S.ses[ui.sid], v = clone(S.rut[s.r]), n = comoHoy(s), id = s.r; if (!n) return; save('rut', id, n); cierra(); aviso('Guardado en ' + v.n, () => save('rut', id, v)); },
   irE(d) { if (ui.ed && ui.k == null) (ui.bor ||= {})[ui.ed.key] = ui.ed; ui.i = +d.i; ui.k = null; ui.extra = 0; render(); },
   paso(d) { const x = E(itA().e), e = ui.ed; e.w = mueve(x, e.w, +d.d); $('#pw').value = fmt(e.w).replace(/\./g, ''); pintaCarga(); },
-  pasoT(d) { const e = ui.ed, k = pasoR(E(itA().e)); e.r = e.r == null ? e.base : Math.max(k > 1 ? 0 : 1, e.r + d.d * k); $('#pr').value = fmt(e.r).replace(/\./g, ''); $('#prl').classList.remove('falta'); },
+  pasoT(d) { const e = ui.ed, k = pasoR(E(itA().e)); e.r = e.r == null ? e.base : Math.max(k > 1 ? 0 : 1, e.r + d.d * k); $('#pr').value = fmt(e.r).replace(/\./g, ''); $('#prl').classList.remove('falta'); pintaP(); },
   sinR() { ui.ed.i = null; setAj('rir', 0); render(true); aviso('Listo, sin RIR. Lo prendes en Ajustes, Entreno.', () => setAj('rir', 1)); },
-  rir(d, b) { const no = ui.ed.i === +d.r; ui.ed.i = no ? null : +d.r; marca(b, no); $('#rirt').textContent = no ? RIRN : RIRT[+d.r]; },
+  rir(d, b) { const no = ui.ed.i === +d.r; ui.ed.i = no ? null : +d.r; if (enT(E(itA().e))) { ui.ra = ''; return render(true); } marca(b, no); $('#rirt').textContent = no ? usoR() ? '' : RIRN : RIRT[+d.r]; },
+  rirA() { ui.ra = ui.ra === ui.ed.key ? '' : ui.ed.key; render(true); }, pend() { if (ui.k != null) return A.cancS(); aviso(`Primero marca la serie ${ui.ed.k + 1}`); },
+  /* quitar el visto: la última serie vuelve a quedar por hacer, con lo que tenía. Las de antes, y las de un entreno terminado, se abren para editarlas */
+  desm(d) {
+    const id = ui.sid, i = ui.i, it = itA(), k = +d.k, x = E(it.e), v = clone(S.ses[id]), q = it.s[k]; if (S.ses[id].f || ui.k != null || k < it.s.length - 1) return A.edS(d);
+    modS(s => { s.it[i].s.pop(); }); if (ui.d?.s === id && ui.d.i === i) { ui.d = null; sonar(); } ui.extra = k >= it.n ? 1 : 0;
+    ui.ed = {key: id + i + it.e + '_' + k, k, w: visE(x, q.w), r: q.r, base: q.r, i: q.i == null ? null : Math.min(4, q.i), z: q.z}; render(true); aviso(`Serie ${k + 1} desmarcada`, () => { save('ses', id, v); ui.ed = null; ui.extra = 0; });
+  },
   hecha() {
     const e = ui.ed, it = itA(), x = E(it.e), ya = it.s[e.k], nuevaS = e.k >= it.s.length, q = {w: !pideP(x) ? 0 : x.e === 'banda' ? e.w : ya && vis(ya.w) === e.w ? ya.w : aKg(it.e, e.w), r: x.u ? e.r : Math.round(e.r || 0), t: ya ? tSer(S.ses[ui.sid], ya) : tNueva(S.ses[ui.sid])}; if (!x.u && e.i != null) q.i = e.i; const km = $('#pkm') ? Math.min(500, Math.round(num($('#pkm').value) * 100) / 100) : 0; if (km) q.km = km; if (conZ(x) && e.z != null) q.z = e.z;
     if (!q.r) { $('#prl').classList.add('falta'); return aviso(x.u ? 'Anota cuánto tiempo hiciste' : 'Anota cuántas repeticiones hiciste'); }
@@ -1252,7 +1296,7 @@ const A = {
   extra() { ui.extra = 1; render(true); }, edS(d) { ui.k = +d.k; ui.ed = null; ui.extra = 1; render(); }, cancS() { ui.k = null; ui.ed = null; ui.extra = 0; render(true); },
   borraS() { const id = ui.sid, v = clone(S.ses[id]); modS(s => s.it[ui.i].s.splice(ui.ed.k, 1)); A.cancS(); aviso('Serie borrada', () => { save('ses', id, v); ui.ed = null; }); },
   menuS() {
-    const s = S.ses[ui.sid], i = ui.i, it = s.it[i], x = E(it.e); opcM(esc(x.n), [['cam', 'Cambiar ejercicio', 'pick', 'data-k="cambS"'], pideP(x) && ['aj', conDiscos(x) ? 'Ajustar barra, discos y salto' : x.e === 'placas' || x.e === 'polea' ? 'Editar los pesos de esta máquina' : 'Cambiar el salto de peso', 'ajuste'], ['no', it.o ? 'Cambiar la nota' : 'Escribir una nota', 'notaS'], i < s.it.length - 1 && ['ss', junto(s.it, i) ? 'Separar superserie' : 'Superserie con el siguiente', 'ssS'], !s.f && s.it.length > 1 && ['or', 'Orden y series', 'orden'], ['bo', 'Quitar ejercicio de hoy', 'quitaS']]);
+    const s = S.ses[ui.sid], i = ui.i, it = s.it[i], x = E(it.e); opcM(esc(x.n), [['cam', 'Cambiar ejercicio', 'pick', 'data-k="cambS"'], pideP(x) && ['aj', conDiscos(x) ? 'Ajustar barra, discos y salto' : x.e === 'placas' || x.e === 'polea' ? 'Editar los pesos de esta máquina' : 'Cambiar el salto de peso', 'ajuste'], ['no', it.o ? 'Cambiar la nota' : 'Escribir una nota', 'notaS'], i < s.it.length - 1 && ['ss', junto(s.it, i) ? 'Separar superserie' : 'Superserie con el siguiente', 'ssS'], !s.f && s.it.length > 1 && ['or', 'Orden y series', 'orden'], ['dis', 'Cambiar el diseño', 'hDis'], ['bo', 'Quitar ejercicio de hoy', 'quitaS']]);
   },
   notaS() { const it = itA(); hoja(`${tit('Nota')}<label>${esc(E(it.e).n)}<textarea id="nota" data-c="nota" rows="3" maxlength="200" placeholder="Asiento en 4, agarre ancho…">${esc(it.o || '')}</textarea></label><button class="b y big" data-a="cierraR">Listo</button>`); },
   quitaS() { cierra(); const id = ui.sid, v = clone(S.ses[id]); modS(s => s.it.splice(ui.i, 1)); ui.k = null; ui.ed = null; render(); aviso('Ejercicio quitado de hoy', () => { save('ses', id, v); ui.ed = null; }); },
@@ -1279,7 +1323,7 @@ const A = {
   gimBorra() { const v = clone(S.cfg.gym), L = clone(gims()).filter(q => q.id !== gim().id); save('cfg', 'gym', {a: L[0].id, L}); otraU(); A.gimn(); aviso('Gimnasio borrado', () => { save('cfg', 'gym', v); otraU(); if ($('#sheet.on')) A.gimn(); }); },
   togD(d) { const k = +d.k, M = misDiscos(), n = M.includes(k) ? M.filter(q => q !== k) : [...M, k]; if (!n.length) return aviso('Deja al menos uno'); setGim(g => { g.disc = n; }); A.gimn(); },
   masD() { const k = Math.round(num($('#gd').value) * 100) / 100; if (!k || k > (lb() ? 130 : 60)) { $('#gd').focus(); return aviso('Revisa el peso del disco'); } setGim(g => { if (!g.disc.includes(k)) g.disc.push(k); }); A.gimn(); },
-  d15() { if (!ui.d) return; ui.d.fin = Math.max(Date.now(), ui.d.fin) + 15000; ui.d.v = 0; sonar(); tic(); }, dx() { ui.d = null; sonar(); tic(); },
+  d15(d) { if (!ui.d) return; const v = +d.d || 1; if (v < 0 && ui.d.fin - Date.now() <= 15000) return A.dx(); ui.d.fin = Math.max(Date.now(), ui.d.fin) + v * 15000; ui.d.v = 0; sonar(); tic(); }, dx() { ui.d = null; sonar(); tic(); },
   terminar() {
     const s = S.ses[ui.sid]; if (s.f) return ir('pro');
     if (!sEnt(s)) return conf('No anotaste series', 'Si cierras ahora, este entreno se descarta.', 'Descartar', 'descarta');
@@ -1389,7 +1433,7 @@ document.addEventListener('dragstart', e => { if (e.target.closest?.('#chips')) 
 document.addEventListener('click', e => { if (Date.now() < sinClic) { sinClic = 0; e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('click', e => { if (e.target.id === 'sheet') return cierra(); const cu = e.target.closest('.cu[data-d]'); if (cu) return A.mus({d: cu.dataset.d, m: e.target.closest('[data-m]')?.dataset.m || musEn(cu, e.clientX, e.clientY)}); const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset, b); });
 document.addEventListener('change', e => { if (e.target.closest?.('.tie')) guardaT(); const c = e.target.dataset?.c; if (c) C[c](e.target.value, e.target.dataset, e.target); });
-document.addEventListener('input', e => { const n = e.target.dataset?.n; if (n === 'mq') { const q = palabras(e.target.value); $('#sheet').querySelectorAll('.lme>button').forEach(b => { b.hidden = q.length > 0 && !q.every(w => calzaB(' ' + norm(b.textContent), w)); }); } if (n === 'q') { ui.f.q = e.target.value; ui.nl = 0; relista(); } if (n === 'tr') ponT(+e.target.value, 'r'); if (n === 'tm' || n === 'ts') { const c = e.target.closest('.tie'), g = k => num(c.querySelector(`[data-n=${k}]`).value); ponT(Math.round(g('tm')) * 60 + Math.min(59, Math.round(g('ts'))), 'e'); } if (n === 'w') { ui.ed.w = num(e.target.value); pintaCarga(); } if (n === 'r') { ui.ed.r = e.target.value.trim() ? num(e.target.value) : null; $('#prl').classList.remove('falta'); } if (n === 'cr' || n === 'ck') { ui.c[n === 'cr' ? 'r' : 'km'] = num(e.target.value); if ($('#crit')) $('#crit').textContent = txtC(); } if (n === 'rmw') { ui.rm.w = num(e.target.value); pintaRM(); } if (n === 'rmr') { ui.rm.r = Math.min(30, Math.round(num(e.target.value))); pintaRM(); } });
+document.addEventListener('input', e => { const n = e.target.dataset?.n; if (n === 'mq') { const q = palabras(e.target.value); $('#sheet').querySelectorAll('.lme>button').forEach(b => { b.hidden = q.length > 0 && !q.every(w => calzaB(' ' + norm(b.textContent), w)); }); } if (n === 'q') { ui.f.q = e.target.value; ui.nl = 0; relista(); } if (n === 'tr') ponT(+e.target.value, 'r'); if (n === 'tm' || n === 'ts') { const c = e.target.closest('.tie'), g = k => num(c.querySelector(`[data-n=${k}]`).value); ponT(Math.round(g('tm')) * 60 + Math.min(59, Math.round(g('ts'))), 'e'); } if (n === 'w') { ui.ed.w = num(e.target.value); pintaCarga(); } if (n === 'r') { ui.ed.r = e.target.value.trim() ? num(e.target.value) : null; $('#prl').classList.remove('falta'); pintaP(); } if (n === 'cr' || n === 'ck') { ui.c[n === 'cr' ? 'r' : 'km'] = num(e.target.value); if ($('#crit')) $('#crit').textContent = txtC(); } if (n === 'rmw') { ui.rm.w = num(e.target.value); pintaRM(); } if (n === 'rmr') { ui.rm.r = Math.min(30, Math.round(num(e.target.value))); pintaRM(); } });
 document.addEventListener('focusin', e => { if (['w','rmw','rmr','cr','tm','ts'].includes(e.target.dataset?.n) || e.target.id === 'pk' || e.target.dataset?.n === 'r' || e.target.dataset?.c === 'par') e.target.select(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet.on')) cierra(); if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
 let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { grafico(); graPeso(); }, 150); });
