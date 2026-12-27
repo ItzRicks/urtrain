@@ -284,7 +284,7 @@ const viva = (x, c, gira) => x.foto ? `<span class="v3 ${c}" data-x="${esc(x.id)
 let M3 = null, pide3 = null; const calma = matchMedia('(prefers-reduced-motion: reduce)');
 const carga3 = () => pide3 ||= (async () => { await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'm3d.js'; e.onload = ok; e.onerror = no; document.head.append(e); }); M3 = await window.M3D.crea(await (await fetch('cuerpo3d.json')).json()); M3.roto = () => { M3 = null; pide3 = Promise.reject(); pide3.catch(() => {}); }; })();
 function pon3() {
-  const h = $('#sheet.on') ? $('#sheet .v3') : $('#v .v3'); if (!h) return M3?.en(null);
+  const h = ($('#sheet.on') && $('#sheet .v3')) || $('#v .v3'); if (!h) return M3?.en(null);
   if (M3) { const x = E(h.dataset.x), nuevo = M3.id !== x.id; M3.en(h, x); if (nuevo && calma.matches) M3.quieto(); const b = $('#sheet [data-a=pausa3]'); if (b) b.textContent = M3.on ? 'Pausar' : 'Seguir'; document.querySelectorAll('.v3[data-ok]').forEach(q => q === h || q.removeAttribute('data-ok')); }
   else if (window.WebGL2RenderingContext && window.DecompressionStream) carga3().then(pon3, () => {});
 }
@@ -1093,7 +1093,7 @@ const ir = v => { const s = ui.v === 'ses' && !['ses', 'pick'].includes(v) && S.
 const TAB = {edit: 'rut', ejem: 'rut', peso: 'hoy', rm: 'hoy', rec: 'hoy', sem: 'hoy', aj: 'hoy', met: 'hoy'}, sec = v => v === 'mus' ? sec(ui.mz?.de || 'hoy') : TAB[v] || v; // a qué pestaña pertenece cada pantalla
 const abre = (id, i = 0) => { if (sec(ui.v) in ORD) ui.de = sec(ui.v); ui.sid = id; ui.i = i; ui.k = null; ui.ed = null; ui.extra = 0; ir('ses'); };
 const nueva = (n, r, it, ds) => { if (activa()) return A.empezar({}); const id = uid(); save('ses', id, {n, r, t: Date.now(), it, ...(ds ? {d: 1} : {})}); ui.d = null; abre(id); };
-const conf = (t, p, b, a, d = '') => hoja(`${tit(t)}<p>${p}</p><div class="row"><button class="b g" data-a="cierra">Volver</button><button class="b r g" data-a="${a}" ${d}>${b}</button></div>`);
+const conf = (t, p, b, a, d = '', mas = '') => hoja(`${tit(t)}<p>${p}</p><div class="row"><button class="b g" data-a="cierra">Volver</button><button class="b r g" data-a="${a}" ${d}>${b}</button></div>${mas}`);
 const PREM = [[8, 'Suave'], [12, 'Media'], [16, 'Alta']];
 const RAPC = [['trotar_calle', 'Trotar'], ['Rope_Jumping', 'Cuerda'], ['caminar_calle', 'Caminar'], ['Running_Treadmill', 'Trotadora'], ['Bicycling_Stationary', 'Bici fija'], ['bici_calle', 'Bici calle'], ['Elliptical_Trainer', 'Elíptica'], ['Rowing_Stationary', 'Remo'], ['natacion', 'Natación']];
 const A = {
@@ -1339,9 +1339,13 @@ const A = {
   terminar() {
     const s = S.ses[ui.sid]; if (s.f) return ir('pro');
     if (!sEnt(s)) return conf('No anotaste series', 'Si cierras ahora, este entreno se descarta.', 'Descartar', 'descarta');
-    const f = s.it.reduce((a, i) => a + Math.max(0, i.n - i.s.length), 0); if (f) return conf('¿Terminar el entreno?', `Te ${f === 1 ? 'queda 1 serie' : `quedan ${f} series`} por hacer. Lo que anotaste se guarda igual.`, 'Terminar', 'fin'); A.fin();
+    const f = s.it.reduce((a, i) => a + Math.max(0, i.n - i.s.length), 0); if (f) return conf('¿Terminar el entreno?', `Te ${f === 1 ? 'queda 1 serie' : `quedan ${f} series`} por hacer. Lo que anotaste se guarda igual.`, 'Terminar', 'fin', '', '<button class="b pel" data-a="confDes">Descartar entreno</button>'); A.fin();
   },
-  descarta() { save('ses', ui.sid, null); ui.d = null; sonar(); ir('hoy'); },
+  confDes() { const n = sEnt(S.ses[ui.sid]); conf('¿Descartar este entreno?', `Se ${n === 1 ? 'borra la serie que anotaste' : `borran las ${n} series que anotaste`} y no queda en tu historial.`, 'Descartar', 'descarta'); },
+  descarta() {
+    const id = ui.sid, v = clone(S.ses[id]), n = sEnt(v); save('ses', id, null); ui.d = null; sonar(); ir('hoy');
+    if (n) aviso('Entreno descartado', () => { if (activa()) return aviso('Ya tienes otro entreno abierto'); save('ses', id, v); render(true); });
+  },
   fin() { const id = ui.sid; modS(s => { const u = Math.max(...s.it.flatMap(i => i.s.map(q => q.t || 0))); s.f = Date.now() - u > 72e5 ? u + 6e4 : Date.now(); s.it = s.it.filter(i => i.s.length); }); ui.d = null; sonar(); ir('hoy'); if (finHoy()?.id !== id) resumen(id); },
   verS: d => resumen(d.id),
   borraSes(d) { const s = clone(S.ses[d.id]); save('ses', d.id, null); cierra(); render(true); aviso('Entreno borrado', () => save('ses', d.id, s)); },
