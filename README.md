@@ -28,12 +28,13 @@ UrTrain es una app para Android y iPhone que registra tus entrenamientos de fuer
 - Sumar o quitar 15 segundos al descanso, con un aviso con sonido cuando termina. En Android suena aunque la pantalla esté apagada.
 - Ver en cada serie lo que hiciste la última sesión, para intentar superarlo, y saber cuándo subir el peso.
 - Usar RIR solo si quieres.
+- Olvidarte de terminar sin arruinar tus datos: el reloj se pausa y el entreno se cierra solo, y puedes retomarlo.
 
 **Aprender la técnica**
 
 - Buscar entre 328 ejercicios con animación 3D que puedes girar y acercar, incluida calistenia: muscle-up, front lever, planche y más.
 - Ver los pasos, el error más común y cuánto trabaja cada músculo, en porcentajes aproximados.
-- Marcar tus favoritos y agregar tus propios ejercicios si falta alguno.
+- Filtrar por músculo, equipo o rutina, marcar tus favoritos y agregar tus propios ejercicios si falta alguno.
 
 **Ver tu progreso**
 
@@ -90,3 +91,7 @@ Desarrollada por **Ricks**. Proyecto personal, sin fines comerciales.
 - Letra: Urbanist (SIL Open Font License).
 
 La técnica es una guía general. Si algo te duele, para y consulta a un profesional.
+
+## Licencia
+
+© 2026 Ricardo Contreras (Ricks). Todos los derechos reservados. Puedes descargarla y usarla gratis para fines personales; los detalles están en [LICENSE](LICENSE).
